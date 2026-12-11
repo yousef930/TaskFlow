@@ -1,0 +1,20 @@
+@{
+    Layout = User.Identity?.IsAuthenticated == true ? "_Layout" : "_PublicLayout";
+    ViewData["Title"] = "Access Denied";
+}
+
+<div class="container py-5 text-center" style="max-width: 520px;">
+    <div class="tf-card p-5">
+        <div class="tf-empty-icon mx-auto mb-3" style="width: 68px; height: 68px; font-size: 2rem;">
+            <i class="bi bi-shield-lock text-warning"></i>
+        </div>
+        <h3 class="fw-bold mb-2">Access Denied</h3>
+        <p class="text-muted mb-4">
+            You do not have permission to view or modify this resource. Contact the project Owner or Admin if you believe you should have access.
+        </p>
+        <div class="d-flex justify-content-center gap-2">
+            <a asp-controller="Dashboard" asp-action="Index" class="btn btn-primary px-4">Go to Dashboard</a>
+            <a asp-controller="Projects" asp-action="Index" class="btn btn-outline-secondary px-4">My Projects</a>
+        </div>
+    </div>
+</div>

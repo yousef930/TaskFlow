@@ -1,0 +1,158 @@
+﻿@{
+    Layout = "_PublicLayout";
+    ViewData["Title"] = "Modern Project & Task Management";
+}
+
+<section class="tf-hero">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <div class="tf-hero-badge">
+                    <i class="bi bi-layers-fill"></i>
+                    <span>Built for High-Velocity Teams</span>
+                </div>
+                <h1 class="display-5 fw-bold mb-3" style="line-height: 1.15;">
+                    Organize projects, align teams, and ship work faster.
+                </h1>
+                <p class="lead text-muted mb-4" style="font-size: 1.08rem;">
+                    TaskFlow brings structured project planning, granular role permissions, live drag-and-drop Kanban boards, and real-time progress analytics into one focused workspace.
+                </p>
+
+                <div class="d-flex flex-wrap gap-3 mb-4">
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <a asp-controller="Dashboard" asp-action="Index" class="btn btn-primary btn-lg px-4">
+                            <i class="bi bi-grid-1x2-fill me-2"></i>Go to Dashboard
+                        </a>
+                        <a asp-controller="Kanban" asp-action="Index" class="btn btn-outline-secondary btn-lg px-4">
+                            <i class="bi bi-kanban me-2"></i>Open Kanban Board
+                        </a>
+                    }
+                    else
+                    {
+                        <a asp-controller="Account" asp-action="Register" class="btn btn-primary btn-lg px-4">
+                            Create Free Account <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+                        <a asp-controller="Account" asp-action="Login" class="btn btn-outline-secondary btn-lg px-4">
+                            Sign In to Workspace
+                        </a>
+                    }
+                </div>
+
+                <div class="d-flex flex-wrap gap-4 small text-muted pt-2">
+                    <span><i class="bi bi-check-circle-fill text-success me-1"></i>Role-based access control</span>
+                    <span><i class="bi bi-check-circle-fill text-success me-1"></i>Real-time SQL persistence</span>
+                    <span><i class="bi bi-check-circle-fill text-success me-1"></i>Light &amp; Dark themes</span>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="tf-hero-preview">
+                    <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom" style="border-color: var(--tf-border) !important;">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="rounded-circle d-inline-block" style="width:10px;height:10px;background:#ef4444;"></span>
+                            <span class="rounded-circle d-inline-block" style="width:10px;height:10px;background:#f59e0b;"></span>
+                            <span class="rounded-circle d-inline-block" style="width:10px;height:10px;background:#10b981;"></span>
+                            <span class="small fw-semibold ms-2 text-muted">TaskFlow Workspace — Sprint Board</span>
+                        </div>
+                        <span class="tf-badge tf-badge-indigo">Active Sprint</span>
+                    </div>
+
+                    <div class="row g-2 mb-3">
+                        <div class="col-4">
+                            <div class="p-2 rounded-3 border" style="background: var(--tf-surface); border-color: var(--tf-border) !important;">
+                                <div class="text-muted" style="font-size: 0.7rem;">To Do</div>
+                                <div class="mt-2 p-2 rounded-2 border small" style="border-color: var(--tf-border) !important;">
+                                    <div class="fw-semibold" style="font-size: 0.78rem;">API Rate Limiter</div>
+                                    <span class="tf-badge tf-badge-orange mt-1" style="font-size: 0.65rem;">High</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="p-2 rounded-3 border" style="background: var(--tf-surface); border-color: var(--tf-border) !important;">
+                                <div class="text-muted" style="font-size: 0.7rem;">In Progress</div>
+                                <div class="mt-2 p-2 rounded-2 border small" style="border-color: var(--tf-border) !important;">
+                                    <div class="fw-semibold" style="font-size: 0.78rem;">Kanban Drag &amp; Drop</div>
+                                    <span class="tf-badge tf-badge-blue mt-1" style="font-size: 0.65rem;">Medium</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="p-2 rounded-3 border" style="background: var(--tf-surface); border-color: var(--tf-border) !important;">
+                                <div class="text-muted" style="font-size: 0.7rem;">Done</div>
+                                <div class="mt-2 p-2 rounded-2 border small" style="border-color: var(--tf-border) !important;">
+                                    <div class="fw-semibold" style="font-size: 0.78rem;">Identity Auth</div>
+                                    <span class="tf-badge tf-badge-emerald mt-1" style="font-size: 0.65rem;">Completed</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-3 rounded-3 border" style="background: var(--tf-surface); border-color: var(--tf-border) !important;">
+                        <div class="d-flex justify-content-between small mb-2">
+                            <span class="fw-semibold">Release Readiness</span>
+                            <span class="text-primary fw-semibold">Real-Time Tracking</span>
+                        </div>
+                        <div class="tf-progress">
+                            <div class="tf-progress-bar" style="width: 78%;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container py-3">
+        <div class="text-center mx-auto mb-5" style="max-width: 620px;">
+            <h2 class="fw-bold mb-2">Everything your team needs to stay in flow</h2>
+            <p class="text-muted">Designed with clean N-Tier architecture, secure server-side authorization, and responsive SaaS workflows.</p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-4">
+                <div class="tf-card tf-card-hover p-4 h-100">
+                    <div class="tf-feature-icon"><i class="bi bi-kanban"></i></div>
+                    <h5 class="fw-semibold mb-2">Interactive Kanban Board</h5>
+                    <p class="text-muted small mb-0">Drag and drop tasks across To Do, In Progress, Review, and Done columns with instant database persistence and overdue alerts.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="tf-card tf-card-hover p-4 h-100">
+                    <div class="tf-feature-icon"><i class="bi bi-people"></i></div>
+                    <h5 class="fw-semibold mb-2">Team &amp; Role Management</h5>
+                    <p class="text-muted small mb-0">Invite registered members to projects and control permissions with strict Owner, Admin, and Member access boundaries.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="tf-card tf-card-hover p-4 h-100">
+                    <div class="tf-feature-icon"><i class="bi bi-graph-up-arrow"></i></div>
+                    <h5 class="fw-semibold mb-2">Live Dashboard Analytics</h5>
+                    <p class="text-muted small mb-0">Track project completion, task distribution by status and priority, upcoming deadlines, and recent team activity in real time.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="tf-card tf-card-hover p-4 h-100">
+                    <div class="tf-feature-icon"><i class="bi bi-chat-left-text"></i></div>
+                    <h5 class="fw-semibold mb-2">Comments &amp; Secure Files</h5>
+                    <p class="text-muted small mb-0">Collaborate right on each task with threaded comments and access-controlled file attachments validated on the server.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="tf-card tf-card-hover p-4 h-100">
+                    <div class="tf-feature-icon"><i class="bi bi-bell"></i></div>
+                    <h5 class="fw-semibold mb-2">Smart Notifications</h5>
+                    <p class="text-muted small mb-0">Automatic alerts when you join a project, receive task assignments, hit approaching deadlines, or complete milestones.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="tf-card tf-card-hover p-4 h-100">
+                    <div class="tf-feature-icon"><i class="bi bi-funnel"></i></div>
+                    <h5 class="fw-semibold mb-2">Powerful Search &amp; Filtering</h5>
+                    <p class="text-muted small mb-0">Filter tasks by project, status, priority, assignee, or due date window and sort effortlessly across paginated tables.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

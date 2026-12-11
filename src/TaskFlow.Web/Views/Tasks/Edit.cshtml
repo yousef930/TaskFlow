@@ -1,0 +1,111 @@
+@model TaskFormViewModel
+@{
+    ViewData["Title"] = $"Edit Task — {Model.Title}";
+}
+
+<div class="tf-page-header">
+    <div>
+        <nav aria-label="breadcrumb" class="mb-1">
+            <ol class="breadcrumb small mb-0">
+                <li class="breadcrumb-item"><a asp-action="Index">Tasks</a></li>
+                <li class="breadcrumb-item"><a asp-action="Details" asp-route-id="@Model.Id">@Model.Title</a></li>
+                <li class="breadcrumb-item active">Edit</li>
+            </ol>
+        </nav>
+        <h1 class="tf-page-title">Edit Task</h1>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="tf-card">
+            <div class="tf-card-body p-4">
+                <form asp-action="Edit" asp-route-id="@Model.Id" method="post" data-loading-form novalidate>
+                    <input type="hidden" asp-for="Id" />
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Title" class="form-label small fw-semibold">Task Title <span class="text-danger">*</span></label>
+                        <input asp-for="Title" class="form-control" />
+                        <span asp-validation-for="Title" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Description" class="form-label small fw-semibold">Description</label>
+                        <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+                        <span asp-validation-for="Description" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label asp-for="ProjectId" class="form-label small fw-semibold">Project <span class="text-danger">*</span></label>
+                            <select asp-for="ProjectId" class="form-select" data-member-loader="true">
+                                @foreach (var project in Model.AvailableProjects)
+                                {
+                                    <option value="@project.Id">@project.Name</option>
+                                }
+                            </select>
+                            <span asp-validation-for="ProjectId" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="AssignedToId" class="form-label small fw-semibold">Assign To</label>
+                            <select asp-for="AssignedToId" class="form-select">
+                                <option value="">-- Unassigned --</option>
+                                @foreach (var member in Model.AvailableMembers)
+                                {
+                                    <option value="@member.UserId">@member.FullName (@member.Role)</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-3">
+                            <label asp-for="Priority" class="form-label small fw-semibold">Priority</label>
+                            <select asp-for="Priority" class="form-select">
+                                @foreach (var pr in Enum.GetValues<TaskPriority>())
+                                {
+                                    <option value="@pr">@pr.GetDisplayName()</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label asp-for="Status" class="form-label small fw-semibold">Status</label>
+                            <select asp-for="Status" class="form-select">
+                                @foreach (var st in Enum.GetValues<TaskItemStatus>())
+                                {
+                                    <option value="@st">@st.GetDisplayName()</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label asp-for="StartDate" class="form-label small fw-semibold">Start Date</label>
+                            <input asp-for="StartDate" type="date" class="form-control" />
+                            <span asp-validation-for="StartDate" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label asp-for="DueDate" class="form-label small fw-semibold">Due Date</label>
+                            <input asp-for="DueDate" type="date" class="form-control" />
+                            <span asp-validation-for="DueDate" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 pt-3 border-top" style="border-color: var(--tf-border) !important;">
+                        <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary px-4" data-loading-text="Saving task...">
+                            <i class="bi bi-check-lg me-1"></i> Save Changes
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/TaskFlow.Business/TaskFlow.Business.csproj" />
+    <Project Path="src/TaskFlow.Core/TaskFlow.Core.csproj" />
+    <Project Path="src/TaskFlow.Data/TaskFlow.Data.csproj" />
+    <Project Path="src/TaskFlow.Web/TaskFlow.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/TaskFlow.Tests/TaskFlow.Tests.csproj" />
+  </Folder>
+</Solution>

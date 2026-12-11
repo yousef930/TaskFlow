@@ -1,0 +1,233 @@
+@model TaskIndexViewModel
+@{
+    ViewData["Title"] = "Tasks";
+}
+
+<div class="tf-page-header">
+    <div>
+        <h1 class="tf-page-title">Tasks</h1>
+        <p class="tf-page-subtitle">Search, filter, sort, and track tasks across all your projects.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-controller="Kanban" asp-action="Index" asp-route-projectId="@Model.Filter.ProjectId" class="btn btn-outline-secondary btn-sm px-3">
+            <i class="bi bi-kanban me-1"></i> Kanban View
+        </a>
+        <a asp-action="Create" asp-route-projectId="@Model.Filter.ProjectId" class="btn btn-primary btn-sm px-3">
+            <i class="bi bi-plus-lg me-1"></i> New Task
+        </a>
+    </div>
+</div>
+
+<!-- Advanced Search, Filter & Sort -->
+<div class="tf-card mb-4">
+    <div class="tf-card-body py-3">
+        <form method="get" asp-action="Index" class="row g-2 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label small fw-medium text-muted mb-1">Search</label>
+                <input type="text" name="SearchTerm" value="@Model.Filter.SearchTerm" class="form-control form-control-sm" placeholder="Task title or description..." />
+            </div>
+            <div class="col-6 col-md-2">
+                <label class="form-label small fw-medium text-muted mb-1">Project</label>
+                <select name="ProjectId" class="form-select form-select-sm">
+                    <option value="">All Projects</option>
+                    @foreach (var p in Model.Projects)
+                    {
+                        <option value="@p.Id" selected="@(Model.Filter.ProjectId == p.Id)">@p.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="col-6 col-md-2">
+                <label class="form-label small fw-medium text-muted mb-1">Status</label>
+                <select name="Status" class="form-select form-select-sm">
+                    <option value="">All Statuses</option>
+                    @foreach (var st in Enum.GetValues<TaskItemStatus>())
+                    {
+                        <option value="@st" selected="@(Model.Filter.Status == st)">@st.GetDisplayName()</option>
+                    }
+                </select>
+            </div>
+            <div class="col-6 col-md-2">
+                <label class="form-label small fw-medium text-muted mb-1">Priority</label>
+                <select name="Priority" class="form-select form-select-sm">
+                    <option value="">All Priorities</option>
+                    @foreach (var pr in Enum.GetValues<TaskPriority>())
+                    {
+                        <option value="@pr" selected="@(Model.Filter.Priority == pr)">@pr.GetDisplayName()</option>
+                    }
+                </select>
+            </div>
+            <div class="col-6 col-md-3">
+                <label class="form-label small fw-medium text-muted mb-1">Assignee</label>
+                <select name="AssignedToId" class="form-select form-select-sm">
+                    <option value="">Anyone</option>
+                    <option value="__me__" selected="@(Model.Filter.AssignedToId == "__me__")">Assigned to Me</option>
+                    <option value="__unassigned__" selected="@(Model.Filter.AssignedToId == "__unassigned__")">Unassigned</option>
+                    @foreach (var m in Model.Assignees)
+                    {
+                        <option value="@m.UserId" selected="@(Model.Filter.AssignedToId == m.UserId)">@m.FullName</option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-6 col-md-3">
+                <label class="form-label small fw-medium text-muted mb-1">Due Date</label>
+                <select name="DueDateFilter" class="form-select form-select-sm">
+                    <option value="">Any Due Date</option>
+                    <option value="overdue" selected="@(Model.Filter.DueDateFilter == "overdue")">Overdue</option>
+                    <option value="today" selected="@(Model.Filter.DueDateFilter == "today")">Due Today</option>
+                    <option value="week" selected="@(Model.Filter.DueDateFilter == "week")">Due This Week</option>
+                    <option value="upcoming" selected="@(Model.Filter.DueDateFilter == "upcoming")">All Upcoming</option>
+                    <option value="nodate" selected="@(Model.Filter.DueDateFilter == "nodate")">No Due Date</option>
+                </select>
+            </div>
+            <div class="col-6 col-md-3">
+                <label class="form-label small fw-medium text-muted mb-1">Sort By</label>
+                <select name="SortBy" class="form-select form-select-sm">
+                    <option value="created_desc" selected="@(Model.Filter.SortBy == "created_desc")">Newest Created</option>
+                    <option value="created_asc" selected="@(Model.Filter.SortBy == "created_asc")">Oldest Created</option>
+                    <option value="due_asc" selected="@(Model.Filter.SortBy == "due_asc")">Deadline (Soonest)</option>
+                    <option value="due_desc" selected="@(Model.Filter.SortBy == "due_desc")">Deadline (Latest)</option>
+                    <option value="priority_desc" selected="@(Model.Filter.SortBy == "priority_desc")">Highest Priority</option>
+                </select>
+            </div>
+            <div class="col-md-6 d-flex justify-content-end gap-2">
+                <a asp-action="Index" class="btn btn-outline-secondary btn-sm px-3">Reset</a>
+                <button type="submit" class="btn btn-primary btn-sm px-4">
+                    <i class="bi bi-funnel me-1"></i> Filter Tasks
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (!Model.Tasks.Items.Any())
+{
+    <div class="tf-card">
+        <div class="tf-empty-state">
+            <div class="tf-empty-icon"><i class="bi bi-check2-square"></i></div>
+            <h5 class="fw-semibold mb-1">No matching tasks</h5>
+            <p class="small mb-3">Try clearing your filters or create a new task to get work moving.</p>
+            <a asp-action="Create" class="btn btn-primary btn-sm px-3"><i class="bi bi-plus-lg me-1"></i> Create Task</a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="tf-card overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover tf-table mb-0">
+                <thead>
+                    <tr>
+                        <th>Task</th>
+                        <th>Project</th>
+                        <th>Assignee</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Due Date</th>
+                        <th class="text-end">Details</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var task in Model.Tasks.Items)
+                    {
+                        <tr>
+                            <td>
+                                <a asp-action="Details" asp-route-id="@task.Id" class="fw-semibold text-decoration-none d-block" style="color: var(--tf-text);">
+                                    @task.Title
+                                </a>
+                                <div class="small text-muted d-flex gap-3 mt-1" style="font-size: 0.74rem;">
+                                    <span><i class="bi bi-chat me-1"></i>@task.CommentCount</span>
+                                    <span><i class="bi bi-paperclip me-1"></i>@task.AttachmentCount</span>
+                                </div>
+                            </td>
+                            <td class="small">
+                                <a asp-controller="Projects" asp-action="Details" asp-route-id="@task.ProjectId" class="text-muted text-decoration-none">
+                                    @task.ProjectName
+                                </a>
+                            </td>
+                            <td class="small">
+                                @if (!string.IsNullOrEmpty(task.AssignedToName))
+                                {
+                                    <div class="d-flex align-items-center gap-2">
+                                        @if (!string.IsNullOrEmpty(task.AssignedToAvatar))
+                                        {
+                                            <img src="@task.AssignedToAvatar" alt="@task.AssignedToName" class="tf-avatar tf-avatar-sm" />
+                                        }
+                                        else
+                                        {
+                                            <span class="tf-avatar tf-avatar-sm">@UiHelpers.GetInitials(task.AssignedToName)</span>
+                                        }
+                                        <span>@task.AssignedToName</span>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">Unassigned</span>
+                                }
+                            </td>
+                            <td><span class="@UiHelpers.PriorityBadgeClass(task.Priority)">@task.Priority</span></td>
+                            <td><span class="@UiHelpers.TaskStatusBadgeClass(task.Status)">@task.Status.GetDisplayName()</span></td>
+                            <td class="small @(task.IsOverdue ? "text-danger fw-semibold" : "text-muted")">
+                                @(task.DueDate.HasValue ? task.DueDate.Value.ToString("MMM dd, yyyy") : "—")
+                                @if (task.IsOverdue)
+                                {
+                                    <span class="badge bg-danger ms-1">Overdue</span>
+                                }
+                            </td>
+                            <td class="text-end">
+                                <a asp-action="Details" asp-route-id="@task.Id" class="btn btn-outline-primary btn-sm py-0 px-2">View</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    @if (Model.Tasks.TotalPages > 1)
+    {
+        <nav class="mt-4 d-flex justify-content-between align-items-center flex-wrap gap-2" aria-label="Tasks pagination">
+            <span class="small text-muted">
+                Page @Model.Tasks.PageNumber of @Model.Tasks.TotalPages (@Model.Tasks.TotalCount tasks)
+            </span>
+            <ul class="pagination pagination-sm mb-0">
+                <li class="page-item @(Model.Tasks.HasPreviousPage ? "" : "disabled")">
+                    <a class="page-link" asp-action="Index"
+                       asp-route-SearchTerm="@Model.Filter.SearchTerm"
+                       asp-route-ProjectId="@Model.Filter.ProjectId"
+                       asp-route-Status="@Model.Filter.Status"
+                       asp-route-Priority="@Model.Filter.Priority"
+                       asp-route-AssignedToId="@Model.Filter.AssignedToId"
+                       asp-route-DueDateFilter="@Model.Filter.DueDateFilter"
+                       asp-route-SortBy="@Model.Filter.SortBy"
+                       asp-route-PageNumber="@(Model.Tasks.PageNumber - 1)">Previous</a>
+                </li>
+                @for (int i = 1; i <= Model.Tasks.TotalPages; i++)
+                {
+                    <li class="page-item @(i == Model.Tasks.PageNumber ? "active" : "")">
+                        <a class="page-link" asp-action="Index"
+                           asp-route-SearchTerm="@Model.Filter.SearchTerm"
+                           asp-route-ProjectId="@Model.Filter.ProjectId"
+                           asp-route-Status="@Model.Filter.Status"
+                           asp-route-Priority="@Model.Filter.Priority"
+                           asp-route-AssignedToId="@Model.Filter.AssignedToId"
+                           asp-route-DueDateFilter="@Model.Filter.DueDateFilter"
+                           asp-route-SortBy="@Model.Filter.SortBy"
+                           asp-route-PageNumber="@i">@i</a>
+                    </li>
+                }
+                <li class="page-item @(Model.Tasks.HasNextPage ? "" : "disabled")">
+                    <a class="page-link" asp-action="Index"
+                       asp-route-SearchTerm="@Model.Filter.SearchTerm"
+                       asp-route-ProjectId="@Model.Filter.ProjectId"
+                       asp-route-Status="@Model.Filter.Status"
+                       asp-route-Priority="@Model.Filter.Priority"
+                       asp-route-AssignedToId="@Model.Filter.AssignedToId"
+                       asp-route-DueDateFilter="@Model.Filter.DueDateFilter"
+                       asp-route-SortBy="@Model.Filter.SortBy"
+                       asp-route-PageNumber="@(Model.Tasks.PageNumber + 1)">Next</a>
+                </li>
+            </ul>
+        </nav>
+    }
+}

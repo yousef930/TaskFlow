@@ -1,0 +1,268 @@
+@model ProjectDetailDto
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<div class="tf-page-header">
+    <div>
+        <nav aria-label="breadcrumb" class="mb-1">
+            <ol class="breadcrumb small mb-0">
+                <li class="breadcrumb-item"><a asp-action="Index">Projects</a></li>
+                <li class="breadcrumb-item active">@Model.Name</li>
+            </ol>
+        </nav>
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            <h1 class="tf-page-title">@Model.Name</h1>
+            <span class="@UiHelpers.ProjectStatusBadgeClass(Model.Status)">@Model.Status.GetDisplayName()</span>
+            <span class="@UiHelpers.RoleBadgeClass(Model.CurrentUserRole)">@Model.CurrentUserRole</span>
+        </div>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-controller="Kanban" asp-action="Index" asp-route-projectId="@Model.Id" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-kanban me-1"></i> Kanban Board
+        </a>
+        <a asp-action="Members" asp-route-id="@Model.Id" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-people me-1"></i> Team (@Model.MemberCount)
+        </a>
+        <a asp-controller="Tasks" asp-action="Create" asp-route-projectId="@Model.Id" class="btn btn-primary btn-sm">
+            <i class="bi bi-plus-lg me-1"></i> Add Task
+        </a>
+        @if (Model.CanEdit)
+        {
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary btn-sm">
+                <i class="bi bi-pencil me-1"></i> Edit
+            </a>
+        }
+        @if (Model.CanDelete)
+        {
+            <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-inline">
+                <button type="button" class="btn btn-outline-danger btn-sm"
+                        data-confirm-trigger
+                        data-confirm-title="Delete Project"
+                        data-confirm-message="Deleting '@Model.Name' will permanently remove all its tasks, comments, attachments, and memberships. Continue?"
+                        data-confirm-btn="Delete Project">
+                    <i class="bi bi-trash"></i>
+                </button>
+            </form>
+        }
+    </div>
+</div>
+
+<!-- Summary Row -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="tf-stat-card">
+            <div>
+                <div class="tf-stat-label">Completion</div>
+                <div class="tf-stat-value">@Model.ProgressPercent%</div>
+                <div class="small text-muted mt-1">@Model.CompletedTasks of @Model.TotalTasks done</div>
+            </div>
+            <div class="tf-stat-icon" style="background: rgba(79,70,229,0.12); color: #4f46e5;">
+                <i class="bi bi-graph-up"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="tf-stat-card">
+            <div>
+                <div class="tf-stat-label">Total Tasks</div>
+                <div class="tf-stat-value">@Model.TotalTasks</div>
+                <div class="small text-muted mt-1">@(Model.TotalTasks - Model.CompletedTasks) open</div>
+            </div>
+            <div class="tf-stat-icon" style="background: rgba(59,130,246,0.12); color: #2563eb;">
+                <i class="bi bi-check2-square"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="tf-stat-card">
+            <div>
+                <div class="tf-stat-label">Overdue Tasks</div>
+                <div class="tf-stat-value @(Model.OverdueTasksCount > 0 ? "text-danger" : "")">@Model.OverdueTasksCount</div>
+                <div class="small text-muted mt-1">Past deadline</div>
+            </div>
+            <div class="tf-stat-icon" style="background: rgba(239,68,68,0.12); color: #dc2626;">
+                <i class="bi bi-alarm"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="tf-stat-card">
+            <div>
+                <div class="tf-stat-label">Team Size</div>
+                <div class="tf-stat-value">@Model.MemberCount</div>
+                <div class="small text-muted mt-1">Owner: @Model.OwnerName</div>
+            </div>
+            <div class="tf-stat-icon" style="background: rgba(16,185,129,0.12); color: #059669;">
+                <i class="bi bi-people"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Left Column: Overview + Tasks -->
+    <div class="col-lg-8">
+        <div class="tf-card mb-4">
+            <div class="tf-card-header">
+                <h6 class="mb-0 fw-semibold">Project Overview</h6>
+                <div class="small text-muted">
+                    @if (Model.StartDate.HasValue)
+                    {
+                        <span><i class="bi bi-calendar-event me-1"></i>@Model.StartDate.Value.ToString("MMM dd, yyyy")</span>
+                    }
+                    @if (Model.EndDate.HasValue)
+                    {
+                        <span class="ms-2">&rarr; <strong class="@(Model.IsOverdue ? "text-danger" : "")">@Model.EndDate.Value.ToString("MMM dd, yyyy")</strong></span>
+                    }
+                </div>
+            </div>
+            <div class="tf-card-body">
+                <p class="mb-3 @(string.IsNullOrWhiteSpace(Model.Description) ? "text-muted fst-italic" : "")">
+                    @(string.IsNullOrWhiteSpace(Model.Description) ? "No project description has been added yet." : Model.Description)
+                </p>
+                <div class="d-flex justify-content-between small mb-1">
+                    <span class="text-muted">Overall Progress</span>
+                    <span class="fw-semibold">@Model.ProgressPercent%</span>
+                </div>
+                <div class="tf-progress">
+                    <div class="tf-progress-bar" style="width: @Model.ProgressPercent%;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tf-card">
+            <div class="tf-card-header">
+                <h6 class="mb-0 fw-semibold">Project Tasks (@Model.Tasks.Count)</h6>
+                <div class="d-flex gap-2">
+                    <a asp-controller="Tasks" asp-action="Index" asp-route-ProjectId="@Model.Id" class="btn btn-outline-secondary btn-sm">Filter List</a>
+                    <a asp-controller="Tasks" asp-action="Create" asp-route-projectId="@Model.Id" class="btn btn-primary btn-sm">
+                        <i class="bi bi-plus-lg"></i> New Task
+                    </a>
+                </div>
+            </div>
+
+            @if (!Model.Tasks.Any())
+            {
+                <div class="tf-empty-state py-4">
+                    <div class="tf-empty-icon"><i class="bi bi-list-check"></i></div>
+                    <h6 class="fw-semibold">No tasks in this project yet</h6>
+                    <p class="small mb-3">Break down this project into actionable tasks and assign them to team members.</p>
+                    <a asp-controller="Tasks" asp-action="Create" asp-route-projectId="@Model.Id" class="btn btn-primary btn-sm">Create First Task</a>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover tf-table mb-0">
+                        <thead>
+                            <tr>
+                                <th>Task</th>
+                                <th>Assignee</th>
+                                <th>Priority</th>
+                                <th>Status</th>
+                                <th>Due Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var task in Model.Tasks)
+                            {
+                                <tr>
+                                    <td>
+                                        <a asp-controller="Tasks" asp-action="Details" asp-route-id="@task.Id" class="fw-semibold text-decoration-none" style="color: var(--tf-text);">
+                                            @task.Title
+                                        </a>
+                                    </td>
+                                    <td class="small">
+                                        @if (!string.IsNullOrEmpty(task.AssignedToName))
+                                        {
+                                            <div class="d-flex align-items-center gap-2">
+                                                <span class="tf-avatar tf-avatar-sm">@UiHelpers.GetInitials(task.AssignedToName)</span>
+                                                <span>@task.AssignedToName</span>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">Unassigned</span>
+                                        }
+                                    </td>
+                                    <td><span class="@UiHelpers.PriorityBadgeClass(task.Priority)">@task.Priority</span></td>
+                                    <td><span class="@UiHelpers.TaskStatusBadgeClass(task.Status)">@task.Status.GetDisplayName()</span></td>
+                                    <td class="small @(task.IsOverdue ? "text-danger fw-semibold" : "text-muted")">
+                                        @(task.DueDate.HasValue ? task.DueDate.Value.ToString("MMM dd, yyyy") : "—")
+                                        @if (task.IsOverdue)
+                                        {
+                                            <span class="badge bg-danger ms-1">Overdue</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Right Column: Members + Activity -->
+    <div class="col-lg-4">
+        <div class="tf-card mb-4">
+            <div class="tf-card-header">
+                <h6 class="mb-0 fw-semibold">Team Members (@Model.Members.Count)</h6>
+                <a asp-action="Members" asp-route-id="@Model.Id" class="small fw-medium">Manage &rarr;</a>
+            </div>
+            <div class="tf-card-body">
+                <div class="d-flex flex-column gap-3">
+                    @foreach (var member in Model.Members)
+                    {
+                        <div class="d-flex align-items-center justify-content-between gap-2">
+                            <div class="d-flex align-items-center gap-2 min-w-0">
+                                @if (!string.IsNullOrEmpty(member.ProfileImage))
+                                {
+                                    <img src="@member.ProfileImage" alt="@member.FullName" class="tf-avatar tf-avatar-sm" />
+                                }
+                                else
+                                {
+                                    <span class="tf-avatar tf-avatar-sm">@UiHelpers.GetInitials(member.FullName)</span>
+                                }
+                                <div class="min-w-0">
+                                    <div class="small fw-semibold text-truncate">@member.FullName</div>
+                                    <div class="text-muted text-truncate" style="font-size: 0.72rem;">@member.AssignedTaskCount task(s)</div>
+                                </div>
+                            </div>
+                            <span class="@UiHelpers.RoleBadgeClass(member.Role)">@member.Role</span>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="tf-card">
+            <div class="tf-card-header">
+                <h6 class="mb-0 fw-semibold">Project Activity</h6>
+            </div>
+            <div class="tf-card-body">
+                @if (!Model.RecentActivities.Any())
+                {
+                    <p class="small text-muted mb-0">No activity recorded yet.</p>
+                }
+                else
+                {
+                    <div class="tf-timeline">
+                        @foreach (var act in Model.RecentActivities.Take(8))
+                        {
+                            <div class="tf-timeline-item">
+                                <span class="tf-avatar tf-avatar-sm">@UiHelpers.GetInitials(act.UserFullName)</span>
+                                <div class="min-w-0">
+                                    <div class="small lh-sm"><span class="fw-semibold">@act.UserFullName</span> @act.Description</div>
+                                    <div class="text-muted mt-1" style="font-size: 0.72rem;">@UiHelpers.FormatRelativeTime(act.CreatedAt)</div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

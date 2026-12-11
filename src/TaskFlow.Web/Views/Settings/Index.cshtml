@@ -1,0 +1,85 @@
+@model SettingsPageViewModel
+@{
+    ViewData["Title"] = "Settings";
+}
+
+<div class="tf-page-header">
+    <div>
+        <h1 class="tf-page-title">Settings</h1>
+        <p class="tf-page-subtitle">Customize your appearance, deadline alerts, and workspace preferences.</p>
+    </div>
+    <a asp-controller="Profile" asp-action="Index" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-person me-1"></i> Edit Profile
+    </a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="tf-card">
+            <div class="tf-card-header">
+                <h6 class="mb-0 fw-semibold">Workspace Preferences</h6>
+            </div>
+            <div class="tf-card-body p-4">
+                <form asp-action="Save" method="post" data-loading-form>
+                    <div class="mb-4">
+                        <label asp-for="Settings.PreferredTheme" class="form-label small fw-semibold">Interface Theme</label>
+                        <div class="row g-3 mt-1">
+                            <div class="col-sm-6">
+                                <label class="p-3 rounded-3 border d-flex align-items-center gap-3 w-100" style="cursor: pointer; border-color: var(--tf-border) !important;">
+                                    <input class="form-check-input mt-0" type="radio" name="Settings.PreferredTheme" value="light" checked="@(Model.Settings.PreferredTheme == "light")" />
+                                    <div>
+                                        <div class="fw-semibold small"><i class="bi bi-sun me-1 text-warning"></i> Light Mode</div>
+                                        <div class="text-muted" style="font-size: 0.75rem;">Clean bright workspace for daylight clarity</div>
+                                    </div>
+                                </label>
+                            </div>
+                            <div class="col-sm-6">
+                                <label class="p-3 rounded-3 border d-flex align-items-center gap-3 w-100" style="cursor: pointer; border-color: var(--tf-border) !important;">
+                                    <input class="form-check-input mt-0" type="radio" name="Settings.PreferredTheme" value="dark" checked="@(Model.Settings.PreferredTheme == "dark")" />
+                                    <div>
+                                        <div class="fw-semibold small"><i class="bi bi-moon-stars me-1 text-primary"></i> Dark Mode</div>
+                                        <div class="text-muted" style="font-size: 0.75rem;">Low-glare slate surface for focused sessions</div>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-4 pt-3 border-top" style="border-color: var(--tf-border) !important;">
+                        <h6 class="small fw-semibold mb-3">Notifications &amp; Deadline Reminders</h6>
+                        <div class="form-check form-switch mb-3">
+                            <input asp-for="Settings.EmailNotificationsEnabled" class="form-check-input" />
+                            <label asp-for="Settings.EmailNotificationsEnabled" class="form-check-label small fw-medium">
+                                Enable project &amp; task activity alerts
+                            </label>
+                        </div>
+
+                        <div style="max-width: 280px;">
+                            <label asp-for="Settings.DeadlineReminderHours" class="form-label small fw-semibold">Approaching Deadline Window (Hours)</label>
+                            <input asp-for="Settings.DeadlineReminderHours" type="number" min="1" max="168" class="form-control form-control-sm" />
+                            <div class="form-text small">Notify me when assigned tasks are due within this many hours (1–168).</div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end pt-3 border-top" style="border-color: var(--tf-border) !important;">
+                        <button type="submit" class="btn btn-primary px-4" data-loading-text="Saving preferences...">
+                            <i class="bi bi-check-lg me-1"></i> Save Settings
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="tf-card p-4">
+            <h6 class="fw-semibold mb-2"><i class="bi bi-shield-check text-success me-2"></i>Security Summary</h6>
+            <ul class="list-unstyled small text-muted mb-0 d-flex flex-column gap-2">
+                <li><i class="bi bi-check-circle-fill text-success me-2"></i>Signed in as <strong>@Model.Profile.Email</strong></li>
+                <li><i class="bi bi-check-circle-fill text-success me-2"></i>ASP.NET Core Identity PBKDF2 password hashing</li>
+                <li><i class="bi bi-check-circle-fill text-success me-2"></i>HttpOnly authentication cookie + CSRF protection</li>
+                <li><i class="bi bi-check-circle-fill text-success me-2"></i>Server-side project &amp; task role verification</li>
+            </ul>
+        </div>
+    </div>
+</div>

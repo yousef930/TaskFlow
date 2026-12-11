@@ -1,0 +1,45 @@
+@model StatusCodeErrorViewModel
+@{
+    Layout = User.Identity?.IsAuthenticated == true ? "_Layout" : "_PublicLayout";
+    ViewData["Title"] = $"{Model.StatusCode} — {Model.Title}";
+}
+
+<div class="container py-5 text-center" style="max-width: 560px;">
+    <div class="tf-card p-5">
+        <div class="tf-empty-icon mx-auto mb-3" style="width: 68px; height: 68px; font-size: 2rem;">
+            @if (Model.StatusCode == 403)
+            {
+                <i class="bi bi-shield-lock text-warning"></i>
+            }
+            else if (Model.StatusCode == 404)
+            {
+                <i class="bi bi-compass text-primary"></i>
+            }
+            else
+            {
+                <i class="bi bi-exclamation-octagon text-danger"></i>
+            }
+        </div>
+        <div class="display-4 fw-bold mb-2">@Model.StatusCode</div>
+        <h4 class="fw-semibold mb-2">@Model.Title</h4>
+        <p class="text-muted mb-4">@Model.Message</p>
+        @if (!string.IsNullOrEmpty(Model.RequestId))
+        {
+            <div class="small text-muted mb-4">Trace ID: <code>@Model.RequestId</code></div>
+        }
+        <div class="d-flex justify-content-center gap-2 flex-wrap">
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <a asp-controller="Dashboard" asp-action="Index" class="btn btn-primary px-4">
+                    <i class="bi bi-grid-1x2 me-1"></i> Return to Dashboard
+                </a>
+                <a asp-controller="Projects" asp-action="Index" class="btn btn-outline-secondary px-4">My Projects</a>
+            }
+            else
+            {
+                <a asp-controller="Home" asp-action="Index" class="btn btn-primary px-4">Back to Home</a>
+                <a asp-controller="Account" asp-action="Login" class="btn btn-outline-secondary px-4">Sign In</a>
+            }
+        </div>
+    </div>
+</div>

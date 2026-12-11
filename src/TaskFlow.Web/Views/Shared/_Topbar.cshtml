@@ -1,0 +1,94 @@
+@using TaskFlow.Core.Entities
+@{
+    var user = ViewData["CurrentUser"] as ApplicationUser;
+    var displayName = user?.FullName ?? User.Identity?.Name ?? "Account";
+    var email = user?.Email ?? "";
+    var avatar = user?.ProfileImage;
+}
+<header class="tf-topbar">
+    <div class="d-flex align-items-center gap-3 flex-grow-1">
+        <button id="tfSidebarToggle" type="button" class="tf-icon-btn d-lg-none" aria-label="Toggle navigation">
+            <i class="bi bi-list fs-5"></i>
+        </button>
+
+        <form asp-controller="Tasks" asp-action="Index" method="get" class="d-none d-md-flex align-items-center position-relative" style="max-width: 340px; width: 100%;">
+            <i class="bi bi-search position-absolute text-muted" style="left: 12px; font-size: 0.85rem;"></i>
+            <input type="search" name="SearchTerm" class="form-control form-control-sm ps-5 rounded-3" placeholder="Search tasks across projects..." aria-label="Search tasks" />
+        </form>
+    </div>
+
+    <div class="d-flex align-items-center gap-2">
+        <a asp-controller="Projects" asp-action="Create" class="btn btn-primary btn-sm d-none d-sm-inline-flex align-items-center gap-1 px-3">
+            <i class="bi bi-plus-lg"></i> New Project
+        </a>
+
+        <button id="tfThemeToggle" type="button" class="tf-icon-btn" title="Toggle light / dark theme" aria-label="Toggle theme">
+            <i class="bi bi-moon-stars"></i>
+        </button>
+
+        <!-- Notification Dropdown -->
+        <div class="dropdown">
+            <button id="tfNotifDropdownBtn" class="tf-icon-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Notifications">
+                <i class="bi bi-bell"></i>
+                <span id="tfNotifUnreadBadge" class="tf-notif-badge d-none">0</span>
+            </button>
+            <div class="dropdown-menu dropdown-menu-end tf-notif-dropdown">
+                <div class="px-3 py-2 border-bottom d-flex align-items-center justify-content-between">
+                    <span class="fw-semibold small">Notifications</span>
+                    <button id="tfMarkAllReadBtn" type="button" class="btn btn-link btn-sm p-0 text-decoration-none small">Mark all read</button>
+                </div>
+                <div id="tfNotifDropdownList" style="max-height: 330px; overflow-y: auto;">
+                    <div class="text-center py-4 text-muted small">
+                        <span class="spinner-border spinner-border-sm me-2"></span>Loading...
+                    </div>
+                </div>
+                <div class="px-3 py-2 text-center border-top">
+                    <a asp-controller="Notifications" asp-action="Index" class="small fw-medium">View all notifications</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- User Profile Dropdown -->
+        <div class="dropdown">
+            <button class="btn btn-link text-decoration-none p-0 d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                @if (!string.IsNullOrEmpty(avatar))
+                {
+                    <img src="@avatar" alt="@displayName" class="tf-avatar" />
+                }
+                else
+                {
+                    <span class="tf-avatar">@UiHelpers.GetInitials(displayName)</span>
+                }
+                <span class="d-none d-md-flex flex-column text-start lh-1">
+                    <span class="small fw-semibold" style="color: var(--tf-text);">@displayName</span>
+                    <span class="text-muted" style="font-size: 0.72rem;">@(user?.JobTitle ?? "Member")</span>
+                </span>
+                <i class="bi bi-chevron-down small text-muted d-none d-md-inline"></i>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow-sm mt-2" style="min-width: 220px;">
+                <li class="px-3 py-2 border-bottom">
+                    <div class="fw-semibold small">@displayName</div>
+                    <div class="text-muted text-truncate" style="font-size: 0.75rem;">@email</div>
+                </li>
+                <li>
+                    <a class="dropdown-item py-2 small" asp-controller="Profile" asp-action="Index">
+                        <i class="bi bi-person me-2"></i>User Profile
+                    </a>
+                </li>
+                <li>
+                    <a class="dropdown-item py-2 small" asp-controller="Settings" asp-action="Index">
+                        <i class="bi bi-sliders me-2"></i>Preferences &amp; Settings
+                    </a>
+                </li>
+                <li><hr class="dropdown-divider my-1" /></li>
+                <li>
+                    <form asp-controller="Account" asp-action="Logout" method="post" class="m-0">
+                        <button type="submit" class="dropdown-item py-2 small text-danger">
+                            <i class="bi bi-box-arrow-right me-2"></i>Sign Out
+                        </button>
+                    </form>
+                </li>
+            </ul>
+        </div>
+    </div>
+</header>

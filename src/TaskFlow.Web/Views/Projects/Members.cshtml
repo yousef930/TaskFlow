@@ -1,0 +1,152 @@
+@model ProjectMembersViewModel
+@{
+    ViewData["Title"] = $"Team Members — {Model.ProjectName}";
+}
+
+<div class="tf-page-header">
+    <div>
+        <nav aria-label="breadcrumb" class="mb-1">
+            <ol class="breadcrumb small mb-0">
+                <li class="breadcrumb-item"><a asp-action="Index">Projects</a></li>
+                <li class="breadcrumb-item"><a asp-action="Details" asp-route-id="@Model.ProjectId">@Model.ProjectName</a></li>
+                <li class="breadcrumb-item active">Team Members</li>
+            </ol>
+        </nav>
+        <h1 class="tf-page-title">Project Team Members</h1>
+        <p class="tf-page-subtitle">Manage access and roles for <strong>@Model.ProjectName</strong>.</p>
+    </div>
+    <a asp-action="Details" asp-route-id="@Model.ProjectId" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left me-1"></i> Back to Project
+    </a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="tf-card">
+            <div class="tf-card-header">
+                <h6 class="mb-0 fw-semibold">Active Members (@Model.Members.Count)</h6>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover tf-table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Member</th>
+                            <th>Role</th>
+                            <th>Tasks</th>
+                            <th>Joined</th>
+                            @if (Model.CanManageMembers)
+                            {
+                                <th class="text-end">Actions</th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var member in Model.Members)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        @if (!string.IsNullOrEmpty(member.ProfileImage))
+                                        {
+                                            <img src="@member.ProfileImage" alt="@member.FullName" class="tf-avatar" />
+                                        }
+                                        else
+                                        {
+                                            <span class="tf-avatar">@UiHelpers.GetInitials(member.FullName)</span>
+                                        }
+                                        <div>
+                                            <div class="fw-semibold small">@member.FullName</div>
+                                            <div class="text-muted" style="font-size: 0.76rem;">@member.Email</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    @if (member.CanChangeRole)
+                                    {
+                                        <form asp-action="UpdateMemberRole" method="post" class="d-inline-flex align-items-center gap-1">
+                                            <input type="hidden" name="ProjectId" value="@Model.ProjectId" />
+                                            <input type="hidden" name="UserId" value="@member.UserId" />
+                                            <select name="Role" class="form-select form-select-sm" style="width: 115px;" onchange="this.form.submit()">
+                                                <option value="@ProjectRole.Member" selected="@(member.Role == ProjectRole.Member)">Member</option>
+                                                <option value="@ProjectRole.Admin" selected="@(member.Role == ProjectRole.Admin)">Admin</option>
+                                            </select>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <span class="@UiHelpers.RoleBadgeClass(member.Role)">@member.Role</span>
+                                    }
+                                </td>
+                                <td class="small text-muted">@member.AssignedTaskCount</td>
+                                <td class="small text-muted">@member.JoinedAt.ToString("MMM dd, yyyy")</td>
+                                @if (Model.CanManageMembers)
+                                {
+                                    <td class="text-end">
+                                        @if (member.CanRemove)
+                                        {
+                                            <form asp-action="RemoveMember" method="post" class="d-inline">
+                                                <input type="hidden" name="projectId" value="@Model.ProjectId" />
+                                                <input type="hidden" name="userId" value="@member.UserId" />
+                                                <button type="button" class="btn btn-outline-danger btn-sm"
+                                                        data-confirm-trigger
+                                                        data-confirm-title="Remove Member"
+                                                        data-confirm-message="Remove @member.FullName from @Model.ProjectName? Their assigned tasks in this project will become unassigned."
+                                                        data-confirm-btn="Remove">
+                                                    <i class="bi bi-person-dash"></i> Remove
+                                                </button>
+                                            </form>
+                                        }
+                                        else
+                                        {
+                                            <span class="small text-muted">—</span>
+                                        }
+                                    </td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        @if (Model.CanManageMembers)
+        {
+            <div class="tf-card mb-4">
+                <div class="tf-card-header">
+                    <h6 class="mb-0 fw-semibold"><i class="bi bi-person-plus text-primary me-2"></i>Add Team Member</h6>
+                </div>
+                <div class="tf-card-body">
+                    <form asp-action="AddMember" method="post" data-loading-form>
+                        <input type="hidden" name="ProjectId" value="@Model.ProjectId" />
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Registered User Email</label>
+                            <input type="email" name="Email" required class="form-control" placeholder="teammate@company.com" />
+                            <div class="form-text small">Enter the email of an existing TaskFlow user.</div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Project Role</label>
+                            <select name="Role" class="form-select">
+                                <option value="@ProjectRole.Member">Member</option>
+                                <option value="@ProjectRole.Admin">Admin</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100" data-loading-text="Adding member...">
+                            <i class="bi bi-person-plus-fill me-1"></i> Add to Project
+                        </button>
+                    </form>
+                </div>
+            </div>
+        }
+
+        <div class="tf-card p-4">
+            <h6 class="fw-semibold mb-2">Role Permissions</h6>
+            <div class="small text-muted d-flex flex-column gap-2">
+                <div><span class="tf-badge tf-badge-indigo me-1">Owner</span> Full control including deleting the project and managing Admins.</div>
+                <div><span class="tf-badge tf-badge-purple me-1">Admin</span> Edit project details, add/remove Members, manage all tasks.</div>
+                <div><span class="tf-badge tf-badge-slate me-1">Member</span> Create tasks, work on assigned tasks, comment &amp; upload attachments.</div>
+            </div>
+        </div>
+    </div>
+</div>

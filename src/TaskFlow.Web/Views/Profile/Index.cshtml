@@ -1,0 +1,145 @@
+@model ProfilePageViewModel
+@{
+    ViewData["Title"] = "User Profile";
+}
+
+<div class="tf-page-header">
+    <div>
+        <h1 class="tf-page-title">User Profile</h1>
+        <p class="tf-page-subtitle">Manage your personal details, avatar, and account security.</p>
+    </div>
+    <a asp-controller="Settings" asp-action="Index" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-sliders me-1"></i> Workspace Settings
+    </a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="tf-card p-4 text-center mb-4">
+            <div class="mb-3">
+                @if (!string.IsNullOrEmpty(Model.Profile.ProfileImage))
+                {
+                    <img src="@Model.Profile.ProfileImage" alt="@Model.Profile.FullName" class="tf-avatar tf-avatar-lg mx-auto" />
+                }
+                else
+                {
+                    <span class="tf-avatar tf-avatar-lg mx-auto">@UiHelpers.GetInitials(Model.Profile.FullName)</span>
+                }
+            </div>
+            <h5 class="fw-bold mb-0">@Model.Profile.FullName</h5>
+            <div class="small text-muted mb-1">@(Model.Profile.JobTitle ?? "TaskFlow Member")</div>
+            <div class="small text-muted mb-3">@Model.Profile.Email</div>
+
+            <form asp-action="UploadAvatar" method="post" enctype="multipart/form-data" class="mt-3" data-loading-form>
+                <div class="input-group input-group-sm mb-2">
+                    <input type="file" name="avatar" accept=".png,.jpg,.jpeg,.webp" required class="form-control" />
+                </div>
+                <button type="submit" class="btn btn-outline-primary btn-sm w-100" data-loading-text="Uploading photo...">
+                    <i class="bi bi-camera me-1"></i> Update Profile Photo
+                </button>
+                <div class="form-text small">PNG, JPG, or WEBP up to 2 MB.</div>
+            </form>
+        </div>
+
+        <div class="tf-card p-4">
+            <h6 class="fw-semibold mb-3">Account Activity</h6>
+            <div class="row g-2 text-center">
+                <div class="col-6">
+                    <div class="p-2 rounded-3 border" style="border-color: var(--tf-border) !important;">
+                        <div class="fs-5 fw-bold">@Model.Profile.OwnedProjectsCount</div>
+                        <div class="text-muted" style="font-size: 0.72rem;">Owned Projects</div>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="p-2 rounded-3 border" style="border-color: var(--tf-border) !important;">
+                        <div class="fs-5 fw-bold">@Model.Profile.ParticipatedProjectsCount</div>
+                        <div class="text-muted" style="font-size: 0.72rem;">Total Projects</div>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="p-2 rounded-3 border" style="border-color: var(--tf-border) !important;">
+                        <div class="fs-5 fw-bold">@Model.Profile.AssignedTasksCount</div>
+                        <div class="text-muted" style="font-size: 0.72rem;">Assigned Tasks</div>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="p-2 rounded-3 border" style="border-color: var(--tf-border) !important;">
+                        <div class="fs-5 fw-bold text-success">@Model.Profile.CompletedTasksCount</div>
+                        <div class="text-muted" style="font-size: 0.72rem;">Completed</div>
+                    </div>
+                </div>
+            </div>
+            <div class="small text-muted text-center mt-3">
+                Member since @Model.Profile.CreatedAt.ToString("MMMM dd, yyyy")
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="tf-card mb-4">
+            <div class="tf-card-header">
+                <h6 class="mb-0 fw-semibold">Personal Information</h6>
+            </div>
+            <div class="tf-card-body p-4">
+                <form asp-action="UpdateProfile" method="post" data-loading-form novalidate>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label asp-for="EditProfile.FullName" class="form-label small fw-semibold">Full Name</label>
+                            <input asp-for="EditProfile.FullName" class="form-control" />
+                            <span asp-validation-for="EditProfile.FullName" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="EditProfile.JobTitle" class="form-label small fw-semibold">Job Title</label>
+                            <input asp-for="EditProfile.JobTitle" class="form-control" placeholder="e.g. Senior Backend Engineer" />
+                            <span asp-validation-for="EditProfile.JobTitle" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="EditProfile.Bio" class="form-label small fw-semibold">Bio</label>
+                        <textarea asp-for="EditProfile.Bio" class="form-control" rows="3" placeholder="Tell your teammates a bit about your role and focus areas..."></textarea>
+                        <span asp-validation-for="EditProfile.Bio" class="text-danger small"></span>
+                    </div>
+
+                    <div class="d-flex justify-content-end">
+                        <button type="submit" class="btn btn-primary px-4" data-loading-text="Saving...">Save Profile</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="tf-card">
+            <div class="tf-card-header">
+                <h6 class="mb-0 fw-semibold"><i class="bi bi-shield-lock me-2 text-primary"></i>Change Password</h6>
+            </div>
+            <div class="tf-card-body p-4">
+                <form asp-action="ChangePassword" method="post" data-loading-form novalidate>
+                    <div class="mb-3">
+                        <label asp-for="ChangePassword.CurrentPassword" class="form-label small fw-semibold"></label>
+                        <input asp-for="ChangePassword.CurrentPassword" class="form-control" autocomplete="current-password" />
+                        <span asp-validation-for="ChangePassword.CurrentPassword" class="text-danger small"></span>
+                    </div>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label asp-for="ChangePassword.NewPassword" class="form-label small fw-semibold"></label>
+                            <input asp-for="ChangePassword.NewPassword" class="form-control" autocomplete="new-password" />
+                            <span asp-validation-for="ChangePassword.NewPassword" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="ChangePassword.ConfirmNewPassword" class="form-label small fw-semibold"></label>
+                            <input asp-for="ChangePassword.ConfirmNewPassword" class="form-control" autocomplete="new-password" />
+                            <span asp-validation-for="ChangePassword.ConfirmNewPassword" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-end">
+                        <button type="submit" class="btn btn-outline-primary px-4" data-loading-text="Updating password...">Update Password</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

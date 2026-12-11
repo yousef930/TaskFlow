@@ -1,0 +1,102 @@
+@model NotificationIndexViewModel
+@{
+    ViewData["Title"] = "Notifications";
+}
+
+<div class="tf-page-header">
+    <div>
+        <h1 class="tf-page-title">Notifications</h1>
+        <p class="tf-page-subtitle">Stay updated on project invites, assignments, comments, and approaching deadlines.</p>
+    </div>
+
+    <div class="d-flex gap-2">
+        <div class="btn-group btn-group-sm" role="group">
+            <a asp-action="Index" asp-route-unreadOnly="false" class="btn @(!Model.UnreadOnly ? "btn-primary" : "btn-outline-secondary")">All</a>
+            <a asp-action="Index" asp-route-unreadOnly="true" class="btn @(Model.UnreadOnly ? "btn-primary" : "btn-outline-secondary")">
+                Unread (@Model.UnreadCount)
+            </a>
+        </div>
+
+        @if (Model.UnreadCount > 0)
+        {
+            <form asp-action="MarkAllAsRead" method="post" class="d-inline">
+                <button type="submit" class="btn btn-outline-primary btn-sm">
+                    <i class="bi bi-check2-all me-1"></i> Mark All Read
+                </button>
+            </form>
+        }
+    </div>
+</div>
+
+@if (!Model.Notifications.Items.Any())
+{
+    <div class="tf-card">
+        <div class="tf-empty-state">
+            <div class="tf-empty-icon"><i class="bi bi-bell"></i></div>
+            <h5 class="fw-semibold mb-1">@(Model.UnreadOnly ? "No unread notifications" : "No notifications yet")</h5>
+            <p class="small mb-0">You're completely caught up with your workspace updates.</p>
+        </div>
+    </div>
+}
+else
+{
+    <div class="tf-card overflow-hidden">
+        @foreach (var n in Model.Notifications.Items)
+        {
+            <div class="p-3 px-4 border-bottom d-flex justify-content-between align-items-start gap-3 @(n.IsRead ? "" : "bg-primary bg-opacity-10")" style="border-color: var(--tf-border) !important;">
+                <div class="d-flex gap-3 align-items-start min-w-0">
+                    <div class="pt-1 fs-5"><i class="bi @UiHelpers.NotificationIcon(n.Type)"></i></div>
+                    <div class="min-w-0">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="fw-semibold small">@n.Title</span>
+                            @if (!n.IsRead)
+                            {
+                                <span class="badge bg-primary rounded-pill" style="font-size: 0.65rem;">New</span>
+                            }
+                        </div>
+                        <p class="small text-muted mb-1">@n.Message</p>
+                        <div class="text-muted" style="font-size: 0.74rem;">@UiHelpers.FormatRelativeTime(n.CreatedAt)</div>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                    @if (!string.IsNullOrEmpty(n.ActionUrl))
+                    {
+                        <a href="@n.ActionUrl" class="btn btn-outline-secondary btn-sm py-0 px-2">Open</a>
+                    }
+                    @if (!n.IsRead)
+                    {
+                        <form asp-action="MarkAsRead" method="post" class="d-inline">
+                            <input type="hidden" name="id" value="@n.Id" />
+                            <input type="hidden" name="unreadOnly" value="@Model.UnreadOnly" />
+                            <input type="hidden" name="page" value="@Model.Notifications.PageNumber" />
+                            <button type="submit" class="btn btn-outline-primary btn-sm py-0 px-2" title="Mark as read">
+                                <i class="bi bi-check2"></i>
+                            </button>
+                        </form>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+
+    @if (Model.Notifications.TotalPages > 1)
+    {
+        <nav class="mt-4 d-flex justify-content-end">
+            <ul class="pagination pagination-sm mb-0">
+                <li class="page-item @(Model.Notifications.HasPreviousPage ? "" : "disabled")">
+                    <a class="page-link" asp-action="Index" asp-route-unreadOnly="@Model.UnreadOnly" asp-route-page="@(Model.Notifications.PageNumber - 1)">Previous</a>
+                </li>
+                @for (int i = 1; i <= Model.Notifications.TotalPages; i++)
+                {
+                    <li class="page-item @(i == Model.Notifications.PageNumber ? "active" : "")">
+                        <a class="page-link" asp-action="Index" asp-route-unreadOnly="@Model.UnreadOnly" asp-route-page="@i">@i</a>
+                    </li>
+                }
+                <li class="page-item @(Model.Notifications.HasNextPage ? "" : "disabled")">
+                    <a class="page-link" asp-action="Index" asp-route-unreadOnly="@Model.UnreadOnly" asp-route-page="@(Model.Notifications.PageNumber + 1)">Next</a>
+                </li>
+            </ul>
+        </nav>
+    }
+}

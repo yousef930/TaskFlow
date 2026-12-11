@@ -1,0 +1,58 @@
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var action = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    string Active(string ctrl, string? act = null) =>
+        string.Equals(controller, ctrl, StringComparison.OrdinalIgnoreCase) &&
+        (act == null || string.Equals(action, act, StringComparison.OrdinalIgnoreCase))
+            ? "active" : "";
+}
+<aside id="tfSidebar" class="tf-sidebar" aria-label="Main navigation">
+    <a asp-controller="Dashboard" asp-action="Index" class="tf-sidebar-brand text-decoration-none">
+        <span class="tf-brand-mark"><i class="bi bi-kanban-fill"></i></span>
+        <span>TaskFlow</span>
+    </a>
+
+    <nav class="tf-sidebar-nav">
+        <div class="tf-nav-section-label">Workspace</div>
+        <a asp-controller="Dashboard" asp-action="Index" class="tf-nav-link @Active("Dashboard")">
+            <i class="bi bi-grid-1x2"></i>
+            <span>Dashboard</span>
+        </a>
+        <a asp-controller="Projects" asp-action="Index" class="tf-nav-link @(controller == "Projects" && action != "Team" ? "active" : "")">
+            <i class="bi bi-folder2-open"></i>
+            <span>Projects</span>
+        </a>
+        <a asp-controller="Tasks" asp-action="Index" class="tf-nav-link @Active("Tasks")">
+            <i class="bi bi-check2-square"></i>
+            <span>Tasks</span>
+        </a>
+        <a asp-controller="Kanban" asp-action="Index" class="tf-nav-link @Active("Kanban")">
+            <i class="bi bi-kanban"></i>
+            <span>Kanban Board</span>
+        </a>
+        <a asp-controller="Projects" asp-action="Team" class="tf-nav-link @Active("Projects", "Team")">
+            <i class="bi bi-people"></i>
+            <span>Team Members</span>
+        </a>
+
+        <div class="tf-nav-section-label mt-3">Activity &amp; Account</div>
+        <a asp-controller="Notifications" asp-action="Index" class="tf-nav-link @Active("Notifications")">
+            <i class="bi bi-bell"></i>
+            <span>Notifications</span>
+        </a>
+        <a asp-controller="Profile" asp-action="Index" class="tf-nav-link @Active("Profile")">
+            <i class="bi bi-person-circle"></i>
+            <span>User Profile</span>
+        </a>
+        <a asp-controller="Settings" asp-action="Index" class="tf-nav-link @Active("Settings")">
+            <i class="bi bi-sliders"></i>
+            <span>Settings</span>
+        </a>
+    </nav>
+
+    <div class="tf-sidebar-footer">
+        <a asp-controller="Tasks" asp-action="Create" class="btn btn-primary w-100 btn-sm py-2">
+            <i class="bi bi-plus-lg me-1"></i> Quick New Task
+        </a>
+    </div>
+</aside>

@@ -1,0 +1,149 @@
+@model KanbanBoardDto
+@{
+    ViewData["Title"] = "Kanban Board";
+    string ColColor(TaskItemStatus st) => st switch
+    {
+        TaskItemStatus.ToDo => "#64748b",
+        TaskItemStatus.InProgress => "#3b82f6",
+        TaskItemStatus.Review => "#f59e0b",
+        TaskItemStatus.Done => "#10b981",
+        _ => "#64748b"
+    };
+}
+
+<div class="tf-page-header">
+    <div>
+        <h1 class="tf-page-title">Kanban Board</h1>
+        <p class="tf-page-subtitle">
+            Drag and drop task cards between columns to persist status updates immediately.
+            <span id="tfKanbanSyncStatus" class="badge bg-primary bg-opacity-10 text-primary ms-2 d-none"></span>
+        </p>
+    </div>
+
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+        <form method="get" asp-action="Index" class="d-flex align-items-center gap-2">
+            <select name="projectId" class="form-select form-select-sm" style="min-width: 210px;" onchange="this.form.submit()">
+                <option value="">All Accessible Projects (@Model.TotalTasks)</option>
+                @foreach (var proj in Model.Projects)
+                {
+                    <option value="@proj.Id" selected="@(Model.SelectedProjectId == proj.Id)">@proj.Name</option>
+                }
+            </select>
+        </form>
+        <a asp-controller="Tasks" asp-action="Create" asp-route-projectId="@Model.SelectedProjectId" class="btn btn-primary btn-sm px-3">
+            <i class="bi bi-plus-lg me-1"></i> Add Task
+        </a>
+    </div>
+</div>
+
+@if (!Model.Projects.Any())
+{
+    <div class="tf-card">
+        <div class="tf-empty-state">
+            <div class="tf-empty-icon"><i class="bi bi-kanban"></i></div>
+            <h5 class="fw-semibold mb-1">Your Kanban board is ready</h5>
+            <p class="small mb-3">Create a project and add tasks to organize your workflow visually.</p>
+            <a asp-controller="Projects" asp-action="Create" class="btn btn-primary btn-sm">Create First Project</a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="tf-kanban-grid">
+        @foreach (var col in Model.Columns)
+        {
+            <section class="tf-kanban-column" aria-label="@col.Title column">
+                <div class="tf-kanban-col-header">
+                    <div class="d-flex align-items-center">
+                        <span class="tf-col-dot" style="background-color: @ColColor(col.Status);"></span>
+                        <span>@col.Title</span>
+                        <span class="badge rounded-pill bg-secondary bg-opacity-25 text-body ms-2 tf-kanban-count">@col.Cards.Count</span>
+                    </div>
+                    <a asp-controller="Tasks" asp-action="Create"
+                       asp-route-projectId="@Model.SelectedProjectId"
+                       asp-route-status="@col.Status"
+                       class="btn btn-link btn-sm p-0 text-muted" title="Add task to @col.Title">
+                        <i class="bi bi-plus-lg"></i>
+                    </a>
+                </div>
+
+                <div class="tf-kanban-col-body" data-status-value="@((int)col.Status)" data-status-label="@col.Title">
+                    @foreach (var card in col.Cards)
+                    {
+                        <article class="tf-kanban-card @(card.IsOverdue ? "tf-card-overdue" : "") @(card.CanMove ? "" : "tf-card-locked")"
+                                 data-task-id="@card.Id"
+                                 data-can-move="@(card.CanMove ? "true" : "false")">
+                            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                                <span class="@UiHelpers.PriorityBadgeClass(card.Priority)" style="font-size: 0.7rem;">@card.Priority</span>
+                                <div class="d-flex align-items-center gap-1">
+                                    <span class="tf-badge tf-badge-rose tf-overdue-pill @(card.IsOverdue ? "" : "d-none")" style="font-size: 0.68rem;">
+                                        <i class="bi bi-alarm"></i> Overdue
+                                    </span>
+                                    @if (!card.CanMove)
+                                    {
+                                        <i class="bi bi-lock-fill text-muted small" title="View only"></i>
+                                    }
+                                </div>
+                            </div>
+
+                            <a asp-controller="Tasks" asp-action="Details" asp-route-id="@card.Id"
+                               class="d-block fw-semibold small mb-1 text-decoration-none" style="color: var(--tf-text); line-height: 1.35;">
+                                @card.Title
+                            </a>
+
+                            <div class="text-muted mb-3 text-truncate" style="font-size: 0.74rem;">
+                                <i class="bi bi-folder2 me-1"></i>@card.ProjectName
+                            </div>
+
+                            <div class="d-flex justify-content-between align-items-center pt-2 border-top" style="border-color: var(--tf-border) !important;">
+                                <div class="d-flex align-items-center gap-2 min-w-0">
+                                    @if (!string.IsNullOrEmpty(card.AssignedToName))
+                                    {
+                                        @if (!string.IsNullOrEmpty(card.AssignedToAvatar))
+                                        {
+                                            <img src="@card.AssignedToAvatar" alt="@card.AssignedToName" class="tf-avatar tf-avatar-sm" title="@card.AssignedToName" />
+                                        }
+                                        else
+                                        {
+                                            <span class="tf-avatar tf-avatar-sm" title="@card.AssignedToName">@UiHelpers.GetInitials(card.AssignedToName)</span>
+                                        }
+                                        <span class="small text-muted text-truncate" style="max-width: 95px; font-size: 0.74rem;">@card.AssignedToName</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="small text-muted" style="font-size: 0.74rem;">Unassigned</span>
+                                    }
+                                </div>
+
+                                <div class="d-flex align-items-center gap-2 small text-muted flex-shrink-0" style="font-size: 0.73rem;">
+                                    @if (card.CommentCount > 0)
+                                    {
+                                        <span><i class="bi bi-chat"></i> @card.CommentCount</span>
+                                    }
+                                    @if (card.AttachmentCount > 0)
+                                    {
+                                        <span><i class="bi bi-paperclip"></i> @card.AttachmentCount</span>
+                                    }
+                                    @if (card.DueDate.HasValue)
+                                    {
+                                        <span class="@(card.IsOverdue ? "text-danger fw-semibold" : "")">
+                                            <i class="bi bi-calendar3"></i> @card.DueDate.Value.ToString("MMM dd")
+                                        </span>
+                                    }
+                                </div>
+                            </div>
+                        </article>
+                    }
+                    <div class="tf-kanban-empty text-center py-4 small text-muted @(col.Cards.Any() ? "d-none" : "")">
+                        Drop tasks here
+                    </div>
+                </div>
+            </section>
+        }
+    </div>
+}
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.3/Sortable.min.js" crossorigin="anonymous"></script>
+    <script src="~/js/kanban.js" asp-append-version="true"></script>
+}

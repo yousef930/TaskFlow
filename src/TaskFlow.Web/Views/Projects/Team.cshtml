@@ -1,0 +1,76 @@
+@model IReadOnlyList<TeamProjectGroupDto>
+@{
+    ViewData["Title"] = "Team Members";
+    var uniqueMembersCount = Model.SelectMany(g => g.Members).Select(m => m.UserId).Distinct().Count();
+}
+
+<div class="tf-page-header">
+    <div>
+        <h1 class="tf-page-title">Team Members</h1>
+        <p class="tf-page-subtitle">@uniqueMembersCount collaborator(s) across @Model.Count project(s).</p>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-folder2-open me-1"></i> View Projects
+    </a>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="tf-card">
+        <div class="tf-empty-state">
+            <div class="tf-empty-icon"><i class="bi bi-people"></i></div>
+            <h5 class="fw-semibold mb-1">No project teams yet</h5>
+            <p class="small mb-3">Create a project first, then invite registered teammates to collaborate with you.</p>
+            <a asp-action="Create" class="btn btn-primary btn-sm">Create Project</a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="d-flex flex-column gap-4">
+        @foreach (var group in Model)
+        {
+            <div class="tf-card">
+                <div class="tf-card-header flex-wrap">
+                    <div class="d-flex align-items-center gap-2">
+                        <a asp-action="Details" asp-route-id="@group.ProjectId" class="fw-semibold text-decoration-none" style="color: var(--tf-text);">
+                            @group.ProjectName
+                        </a>
+                        <span class="@UiHelpers.ProjectStatusBadgeClass(group.ProjectStatus)">@group.ProjectStatus.GetDisplayName()</span>
+                        <span class="small text-muted">(@group.Members.Count member(s))</span>
+                    </div>
+                    <a asp-action="Members" asp-route-id="@group.ProjectId" class="btn btn-outline-primary btn-sm">
+                        <i class="bi bi-person-gear me-1"></i> @(group.CanManageMembers ? "Manage Team" : "View Team")
+                    </a>
+                </div>
+                <div class="tf-card-body">
+                    <div class="row g-3">
+                        @foreach (var member in group.Members)
+                        {
+                            <div class="col-md-6 col-xl-4">
+                                <div class="p-3 rounded-3 border d-flex align-items-center justify-content-between gap-2" style="border-color: var(--tf-border) !important;">
+                                    <div class="d-flex align-items-center gap-2 min-w-0">
+                                        @if (!string.IsNullOrEmpty(member.ProfileImage))
+                                        {
+                                            <img src="@member.ProfileImage" alt="@member.FullName" class="tf-avatar" />
+                                        }
+                                        else
+                                        {
+                                            <span class="tf-avatar">@UiHelpers.GetInitials(member.FullName)</span>
+                                        }
+                                        <div class="min-w-0">
+                                            <div class="small fw-semibold text-truncate">@member.FullName</div>
+                                            <div class="text-muted text-truncate" style="font-size: 0.74rem;">@member.Email</div>
+                                            <div class="text-muted" style="font-size: 0.72rem;">@member.AssignedTaskCount assigned task(s)</div>
+                                        </div>
+                                    </div>
+                                    <span class="@UiHelpers.RoleBadgeClass(member.Role)">@member.Role</span>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

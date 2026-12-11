@@ -1,0 +1,65 @@
+@model RegisterViewModel
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Create Account";
+}
+
+<div class="tf-auth-card">
+    <div class="mb-4">
+        <div class="d-lg-none mb-3">
+            <a asp-controller="Home" asp-action="Index" class="d-inline-flex align-items-center gap-2 text-decoration-none">
+                <span class="tf-brand-mark"><i class="bi bi-kanban-fill"></i></span>
+                <span class="fw-bold fs-5" style="color: var(--tf-text);">TaskFlow</span>
+            </a>
+        </div>
+        <h3 class="fw-bold mb-1">Create your account</h3>
+        <p class="text-muted small mb-0">Start managing projects and collaborating with your team in seconds.</p>
+    </div>
+
+    <form asp-action="Register" method="post" data-loading-form novalidate>
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+
+        <div class="mb-3">
+            <label asp-for="FullName" class="form-label small fw-medium"></label>
+            <input asp-for="FullName" class="form-control" placeholder="e.g. Alex Morgan" autocomplete="name" />
+            <span asp-validation-for="FullName" class="text-danger small"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Email" class="form-label small fw-medium"></label>
+            <input asp-for="Email" class="form-control" placeholder="alex@company.com" autocomplete="email" />
+            <span asp-validation-for="Email" class="text-danger small"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="JobTitle" class="form-label small fw-medium">Job Title <span class="text-muted fw-normal">(Optional)</span></label>
+            <input asp-for="JobTitle" class="form-control" placeholder="e.g. Product Manager, Lead Engineer" />
+            <span asp-validation-for="JobTitle" class="text-danger small"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Password" class="form-label small fw-medium"></label>
+            <input asp-for="Password" class="form-control" placeholder="Min. 8 chars (upper, lower, number, symbol)" autocomplete="new-password" />
+            <span asp-validation-for="Password" class="text-danger small"></span>
+        </div>
+
+        <div class="mb-4">
+            <label asp-for="ConfirmPassword" class="form-label small fw-medium"></label>
+            <input asp-for="ConfirmPassword" class="form-control" placeholder="Re-enter your password" autocomplete="new-password" />
+            <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold" data-loading-text="Creating account...">
+            Create Account
+        </button>
+    </form>
+
+    <div class="text-center mt-4 small text-muted">
+        Already have an account?
+        <a asp-action="Login" class="fw-semibold">Sign in</a>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

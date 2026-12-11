@@ -1,0 +1,166 @@
+@model ProjectIndexViewModel
+@{
+    ViewData["Title"] = "Projects";
+}
+
+<div class="tf-page-header">
+    <div>
+        <h1 class="tf-page-title">Projects</h1>
+        <p class="tf-page-subtitle">Manage projects you own or collaborate on across your organization.</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary btn-sm px-3">
+        <i class="bi bi-plus-lg me-1"></i> New Project
+    </a>
+</div>
+
+<!-- Search & Filter Bar -->
+<div class="tf-card mb-4">
+    <div class="tf-card-body py-3">
+        <form method="get" asp-action="Index" class="row g-2 align-items-end">
+            <div class="col-md-5">
+                <label class="form-label small fw-medium text-muted mb-1">Search</label>
+                <div class="position-relative">
+                    <i class="bi bi-search position-absolute text-muted" style="left: 11px; top: 8px; font-size: 0.85rem;"></i>
+                    <input type="text" name="SearchTerm" value="@Model.Filter.SearchTerm" class="form-control form-control-sm ps-5" placeholder="Search by project name or description..." />
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <label class="form-label small fw-medium text-muted mb-1">Status</label>
+                <select name="Status" class="form-select form-select-sm">
+                    <option value="">All Statuses</option>
+                    @foreach (var st in Enum.GetValues<ProjectStatus>())
+                    {
+                        <option value="@st" selected="@(Model.Filter.Status == st)">@st.GetDisplayName()</option>
+                    }
+                </select>
+            </div>
+            <div class="col-6 col-md-2">
+                <label class="form-label small fw-medium text-muted mb-1">Sort By</label>
+                <select name="SortBy" class="form-select form-select-sm">
+                    <option value="newest" selected="@(Model.Filter.SortBy == "newest")">Newest</option>
+                    <option value="oldest" selected="@(Model.Filter.SortBy == "oldest")">Oldest</option>
+                    <option value="name_asc" selected="@(Model.Filter.SortBy == "name_asc")">Name (A-Z)</option>
+                    <option value="deadline" selected="@(Model.Filter.SortBy == "deadline")">End Date</option>
+                </select>
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-primary btn-sm flex-grow-1">Apply</button>
+                <a asp-action="Index" class="btn btn-outline-secondary btn-sm" title="Reset filters"><i class="bi bi-arrow-counterclockwise"></i></a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (!Model.Projects.Items.Any())
+{
+    <div class="tf-card">
+        <div class="tf-empty-state">
+            <div class="tf-empty-icon"><i class="bi bi-folder2-open"></i></div>
+            <h5 class="fw-semibold mb-1">No projects found</h5>
+            <p class="small mb-3">
+                @if (!string.IsNullOrWhiteSpace(Model.Filter.SearchTerm) || Model.Filter.Status.HasValue)
+                {
+                    <span>No projects match your current search or filter criteria.</span>
+                }
+                else
+                {
+                    <span>Get started by creating your first project and inviting team members.</span>
+                }
+            </p>
+            <a asp-action="Create" class="btn btn-primary btn-sm px-3"><i class="bi bi-plus-lg me-1"></i> Create Project</a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="row g-4">
+        @foreach (var project in Model.Projects.Items)
+        {
+            <div class="col-md-6 col-xl-4">
+                <div class="tf-card tf-card-hover h-100 d-flex flex-column">
+                    <div class="tf-card-body d-flex flex-column flex-grow-1">
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                            <span class="@UiHelpers.ProjectStatusBadgeClass(project.Status)">@project.Status.GetDisplayName()</span>
+                            <span class="@UiHelpers.RoleBadgeClass(project.CurrentUserRole)">@project.CurrentUserRole</span>
+                        </div>
+
+                        <h5 class="fw-semibold mb-1">
+                            <a asp-action="Details" asp-route-id="@project.Id" style="color: var(--tf-text);" class="text-decoration-none">
+                                @project.Name
+                            </a>
+                        </h5>
+                        <p class="small text-muted mb-3 flex-grow-1" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+                            @(string.IsNullOrWhiteSpace(project.Description) ? "No description provided." : project.Description)
+                        </p>
+
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between small mb-1">
+                                <span class="text-muted">Progress</span>
+                                <span class="fw-semibold">@project.CompletedTasks/@project.TotalTasks tasks (@project.ProgressPercent%)</span>
+                            </div>
+                            <div class="tf-progress">
+                                <div class="tf-progress-bar" style="width: @project.ProgressPercent%;"></div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center pt-3 border-top small text-muted" style="border-color: var(--tf-border) !important;">
+                            <div class="d-flex align-items-center gap-3">
+                                <span title="Members"><i class="bi bi-people me-1"></i>@project.MemberCount</span>
+                                @if (project.EndDate.HasValue)
+                                {
+                                    <span class="@(project.IsOverdue ? "text-danger fw-medium" : "")" title="Target end date">
+                                        <i class="bi bi-calendar3 me-1"></i>@project.EndDate.Value.ToString("MMM dd, yyyy")
+                                    </span>
+                                }
+                            </div>
+
+                            <div class="d-flex gap-1">
+                                <a asp-controller="Kanban" asp-action="Index" asp-route-projectId="@project.Id" class="btn btn-outline-secondary btn-sm py-0 px-2" title="Kanban Board">
+                                    <i class="bi bi-kanban"></i>
+                                </a>
+                                <a asp-action="Details" asp-route-id="@project.Id" class="btn btn-outline-primary btn-sm py-0 px-2">
+                                    Open
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    @if (Model.Projects.TotalPages > 1)
+    {
+        <nav class="mt-4 d-flex justify-content-between align-items-center flex-wrap gap-2" aria-label="Projects pagination">
+            <span class="small text-muted">
+                Showing page @Model.Projects.PageNumber of @Model.Projects.TotalPages (@Model.Projects.TotalCount total projects)
+            </span>
+            <ul class="pagination pagination-sm mb-0">
+                <li class="page-item @(Model.Projects.HasPreviousPage ? "" : "disabled")">
+                    <a class="page-link" asp-action="Index"
+                       asp-route-SearchTerm="@Model.Filter.SearchTerm"
+                       asp-route-Status="@Model.Filter.Status"
+                       asp-route-SortBy="@Model.Filter.SortBy"
+                       asp-route-PageNumber="@(Model.Projects.PageNumber - 1)">Previous</a>
+                </li>
+                @for (int i = 1; i <= Model.Projects.TotalPages; i++)
+                {
+                    <li class="page-item @(i == Model.Projects.PageNumber ? "active" : "")">
+                        <a class="page-link" asp-action="Index"
+                           asp-route-SearchTerm="@Model.Filter.SearchTerm"
+                           asp-route-Status="@Model.Filter.Status"
+                           asp-route-SortBy="@Model.Filter.SortBy"
+                           asp-route-PageNumber="@i">@i</a>
+                    </li>
+                }
+                <li class="page-item @(Model.Projects.HasNextPage ? "" : "disabled")">
+                    <a class="page-link" asp-action="Index"
+                       asp-route-SearchTerm="@Model.Filter.SearchTerm"
+                       asp-route-Status="@Model.Filter.Status"
+                       asp-route-SortBy="@Model.Filter.SortBy"
+                       asp-route-PageNumber="@(Model.Projects.PageNumber + 1)">Next</a>
+                </li>
+            </ul>
+        </nav>
+    }
+}

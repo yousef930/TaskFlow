@@ -1,0 +1,55 @@
+@model LoginViewModel
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Sign In";
+}
+
+<div class="tf-auth-card">
+    <div class="mb-4">
+        <div class="d-lg-none mb-3">
+            <a asp-controller="Home" asp-action="Index" class="d-inline-flex align-items-center gap-2 text-decoration-none">
+                <span class="tf-brand-mark"><i class="bi bi-kanban-fill"></i></span>
+                <span class="fw-bold fs-5" style="color: var(--tf-text);">TaskFlow</span>
+            </a>
+        </div>
+        <h3 class="fw-bold mb-1">Welcome back</h3>
+        <p class="text-muted small mb-0">Sign in to access your projects, tasks, and Kanban boards.</p>
+    </div>
+
+    <form asp-action="Login" method="post" data-loading-form novalidate>
+        <input type="hidden" asp-for="ReturnUrl" />
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+
+        <div class="mb-3">
+            <label asp-for="Email" class="form-label small fw-medium"></label>
+            <input asp-for="Email" class="form-control" placeholder="you@company.com" autocomplete="email" autofocus />
+            <span asp-validation-for="Email" class="text-danger small"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Password" class="form-label small fw-medium"></label>
+            <input asp-for="Password" class="form-control" placeholder="Enter your password" autocomplete="current-password" />
+            <span asp-validation-for="Password" class="text-danger small"></span>
+        </div>
+
+        <div class="d-flex align-items-center justify-content-between mb-4">
+            <div class="form-check">
+                <input asp-for="RememberMe" class="form-check-input" />
+                <label asp-for="RememberMe" class="form-check-label small text-muted"></label>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold" data-loading-text="Signing in...">
+            Sign In
+        </button>
+    </form>
+
+    <div class="text-center mt-4 small text-muted">
+        New to TaskFlow?
+        <a asp-action="Register" class="fw-semibold">Create a free account</a>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

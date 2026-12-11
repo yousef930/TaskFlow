@@ -1,0 +1,299 @@
+@model TaskDetailDto
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<div class="tf-page-header">
+    <div>
+        <nav aria-label="breadcrumb" class="mb-1">
+            <ol class="breadcrumb small mb-0">
+                <li class="breadcrumb-item"><a asp-controller="Projects" asp-action="Details" asp-route-id="@Model.ProjectId">@Model.ProjectName</a></li>
+                <li class="breadcrumb-item"><a asp-action="Index" asp-route-ProjectId="@Model.ProjectId">Tasks</a></li>
+                <li class="breadcrumb-item active">#@Model.Id</li>
+            </ol>
+        </nav>
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            <h1 class="tf-page-title">@Model.Title</h1>
+            @if (Model.IsOverdue)
+            {
+                <span class="tf-badge tf-badge-rose"><i class="bi bi-alarm"></i> Overdue</span>
+            }
+        </div>
+    </div>
+
+    <div class="d-flex gap-2 flex-wrap">
+        <a asp-controller="Kanban" asp-action="Index" asp-route-projectId="@Model.ProjectId" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-kanban me-1"></i> View on Board
+        </a>
+        @if (Model.CanEdit)
+        {
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary btn-sm">
+                <i class="bi bi-pencil me-1"></i> Edit Task
+            </a>
+        }
+        @if (Model.CanDelete)
+        {
+            <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-inline">
+                <input type="hidden" name="returnProjectId" value="@Model.ProjectId" />
+                <button type="button" class="btn btn-outline-danger btn-sm"
+                        data-confirm-trigger
+                        data-confirm-title="Delete Task"
+                        data-confirm-message="Permanently delete '@Model.Title' along with its comments and attachments?"
+                        data-confirm-btn="Delete Task">
+                    <i class="bi bi-trash"></i>
+                </button>
+            </form>
+        }
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Left Column: Description, Attachments, Comments -->
+    <div class="col-lg-8">
+        <div class="tf-card mb-4">
+            <div class="tf-card-header">
+                <h6 class="mb-0 fw-semibold">Description</h6>
+                <span class="small text-muted">Updated @UiHelpers.FormatRelativeTime(Model.UpdatedAt)</span>
+            </div>
+            <div class="tf-card-body">
+                @if (string.IsNullOrWhiteSpace(Model.Description))
+                {
+                    <p class="text-muted fst-italic mb-0">No description provided for this task.</p>
+                }
+                else
+                {
+                    <div style="white-space: pre-wrap;">@Model.Description</div>
+                }
+            </div>
+        </div>
+
+        <!-- Attachments -->
+        <div class="tf-card mb-4">
+            <div class="tf-card-header">
+                <h6 class="mb-0 fw-semibold"><i class="bi bi-paperclip me-2 text-primary"></i>Attachments (@Model.Attachments.Count)</h6>
+            </div>
+            <div class="tf-card-body">
+                <form asp-action="UploadAttachment" method="post" enctype="multipart/form-data" class="row g-2 align-items-center mb-3" data-loading-form>
+                    <input type="hidden" name="taskId" value="@Model.Id" />
+                    <div class="col">
+                        <input type="file" name="file" required class="form-control form-control-sm" />
+                        <div class="form-text small">Max 10 MB. Allowed: PDF, Office docs, images, CSV, TXT, ZIP.</div>
+                    </div>
+                    <div class="col-auto align-self-start">
+                        <button type="submit" class="btn btn-primary btn-sm" data-loading-text="Uploading...">
+                            <i class="bi bi-upload me-1"></i> Upload
+                        </button>
+                    </div>
+                </form>
+
+                @if (!Model.Attachments.Any())
+                {
+                    <p class="small text-muted mb-0">No files attached yet.</p>
+                }
+                else
+                {
+                    <div class="d-flex flex-column gap-2">
+                        @foreach (var att in Model.Attachments)
+                        {
+                            <div class="p-2 px-3 rounded-3 border d-flex justify-content-between align-items-center gap-2" style="border-color: var(--tf-border) !important;">
+                                <div class="d-flex align-items-center gap-2 min-w-0">
+                                    <i class="bi bi-file-earmark-text fs-5 text-primary"></i>
+                                    <div class="min-w-0">
+                                        <div class="small fw-semibold text-truncate">@att.FileName</div>
+                                        <div class="text-muted" style="font-size: 0.72rem;">
+                                            @UiHelpers.FormatFileSize(att.FileSizeBytes) · Uploaded by @att.UploadedByName · @UiHelpers.FormatRelativeTime(att.UploadedAt)
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="d-flex gap-1 flex-shrink-0">
+                                    <a asp-action="DownloadAttachment" asp-route-id="@att.Id" class="btn btn-outline-secondary btn-sm py-0 px-2" title="Download">
+                                        <i class="bi bi-download"></i>
+                                    </a>
+                                    @if (att.CanDelete)
+                                    {
+                                        <form asp-action="DeleteAttachment" method="post" class="d-inline">
+                                            <input type="hidden" name="attachmentId" value="@att.Id" />
+                                            <input type="hidden" name="taskId" value="@Model.Id" />
+                                            <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2"
+                                                    data-confirm-trigger
+                                                    data-confirm-title="Remove Attachment"
+                                                    data-confirm-message="Delete attachment '@att.FileName'?"
+                                                    data-confirm-btn="Delete">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Comments -->
+        <div class="tf-card">
+            <div class="tf-card-header">
+                <h6 class="mb-0 fw-semibold"><i class="bi bi-chat-left-text me-2 text-primary"></i>Discussion (@Model.Comments.Count)</h6>
+            </div>
+            <div class="tf-card-body">
+                <form asp-action="AddComment" method="post" class="mb-4" data-loading-form>
+                    <input type="hidden" name="taskId" value="@Model.Id" />
+                    <div class="mb-2">
+                        <textarea name="content" required maxlength="2000" rows="3" class="form-control" placeholder="Write a comment or status update..."></textarea>
+                    </div>
+                    <div class="d-flex justify-content-end">
+                        <button type="submit" class="btn btn-primary btn-sm px-3" data-loading-text="Posting...">
+                            <i class="bi bi-send me-1"></i> Post Comment
+                        </button>
+                    </div>
+                </form>
+
+                @if (!Model.Comments.Any())
+                {
+                    <p class="small text-muted mb-0">No comments yet. Start the conversation above.</p>
+                }
+                else
+                {
+                    <div class="d-flex flex-column gap-3">
+                        @foreach (var comment in Model.Comments)
+                        {
+                            <div class="p-3 rounded-3 border" style="border-color: var(--tf-border) !important;">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <div class="d-flex align-items-center gap-2">
+                                        @if (!string.IsNullOrEmpty(comment.UserAvatar))
+                                        {
+                                            <img src="@comment.UserAvatar" alt="@comment.UserFullName" class="tf-avatar tf-avatar-sm" />
+                                        }
+                                        else
+                                        {
+                                            <span class="tf-avatar tf-avatar-sm">@UiHelpers.GetInitials(comment.UserFullName)</span>
+                                        }
+                                        <span class="small fw-semibold">@comment.UserFullName</span>
+                                        <span class="text-muted" style="font-size: 0.74rem;">@UiHelpers.FormatRelativeTime(comment.CreatedAt)</span>
+                                    </div>
+                                    @if (comment.CanDelete)
+                                    {
+                                        <form asp-action="DeleteComment" method="post" class="d-inline">
+                                            <input type="hidden" name="commentId" value="@comment.Id" />
+                                            <input type="hidden" name="taskId" value="@Model.Id" />
+                                            <button type="button" class="btn btn-link btn-sm text-danger p-0 text-decoration-none"
+                                                    data-confirm-trigger
+                                                    data-confirm-title="Delete Comment"
+                                                    data-confirm-message="Remove this comment permanently?"
+                                                    data-confirm-btn="Delete">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    }
+                                </div>
+                                <div class="small" style="white-space: pre-wrap;">@comment.Content</div>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column: Metadata + Status Quick Update + Activity -->
+    <div class="col-lg-4">
+        <div class="tf-card mb-4">
+            <div class="tf-card-header">
+                <h6 class="mb-0 fw-semibold">Task Properties</h6>
+            </div>
+            <div class="tf-card-body d-flex flex-column gap-3 small">
+                <div>
+                    <div class="text-muted mb-1">Status</div>
+                    @if (Model.CanChangeStatus)
+                    {
+                        <form asp-action="UpdateStatus" method="post" class="d-flex gap-2">
+                            <input type="hidden" name="id" value="@Model.Id" />
+                            <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+                                @foreach (var st in Enum.GetValues<TaskItemStatus>())
+                                {
+                                    <option value="@st" selected="@(Model.Status == st)">@st.GetDisplayName()</option>
+                                }
+                            </select>
+                        </form>
+                    }
+                    else
+                    {
+                        <span class="@UiHelpers.TaskStatusBadgeClass(Model.Status)">@Model.Status.GetDisplayName()</span>
+                    }
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="text-muted">Priority</span>
+                    <span class="@UiHelpers.PriorityBadgeClass(Model.Priority)">@Model.Priority</span>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="text-muted">Project</span>
+                    <a asp-controller="Projects" asp-action="Details" asp-route-id="@Model.ProjectId" class="fw-semibold">@Model.ProjectName</a>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="text-muted">Assignee</span>
+                    @if (!string.IsNullOrEmpty(Model.AssignedToName))
+                    {
+                        <span class="fw-medium">@Model.AssignedToName</span>
+                    }
+                    else
+                    {
+                        <span class="text-muted">Unassigned</span>
+                    }
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="text-muted">Created By</span>
+                    <span>@Model.CreatedByName</span>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="text-muted">Start Date</span>
+                    <span>@(Model.StartDate.HasValue ? Model.StartDate.Value.ToString("MMM dd, yyyy") : "—")</span>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="text-muted">Due Date</span>
+                    <span class="@(Model.IsOverdue ? "text-danger fw-bold" : "")">
+                        @(Model.DueDate.HasValue ? Model.DueDate.Value.ToString("MMM dd, yyyy") : "—")
+                    </span>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center pt-2 border-top" style="border-color: var(--tf-border) !important;">
+                    <span class="text-muted">Created</span>
+                    <span>@Model.CreatedAt.ToString("MMM dd, yyyy")</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="tf-card">
+            <div class="tf-card-header">
+                <h6 class="mb-0 fw-semibold">Activity History</h6>
+            </div>
+            <div class="tf-card-body">
+                @if (!Model.Activities.Any())
+                {
+                    <p class="small text-muted mb-0">No activity recorded yet.</p>
+                }
+                else
+                {
+                    <div class="tf-timeline">
+                        @foreach (var act in Model.Activities.Take(10))
+                        {
+                            <div class="tf-timeline-item">
+                                <span class="tf-avatar tf-avatar-sm">@UiHelpers.GetInitials(act.UserFullName)</span>
+                                <div class="min-w-0">
+                                    <div class="small lh-sm"><span class="fw-semibold">@act.UserFullName</span> @act.Description</div>
+                                    <div class="text-muted mt-1" style="font-size: 0.72rem;">@UiHelpers.FormatRelativeTime(act.CreatedAt)</div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

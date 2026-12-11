@@ -1,0 +1,26 @@
+## Visual Studio / .NET
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.DotSettings.user
+TestResults/
+coverage*.xml
+*.trx
+
+## User secrets & local database / uploads
+App_Data/
+*.db
+*.db-shm
+*.db-wal
+src/TaskFlow.Web/wwwroot/uploads/
+appsettings.Local.json
+
+## Rider / VS Code / OS
+.idea/
+.DS_Store
+Thumbs.db
+*.log
